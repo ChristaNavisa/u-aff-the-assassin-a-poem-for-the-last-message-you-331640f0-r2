@@ -1,7 +1,7 @@
 // Delivered — a poem about the last message never sent.
 // Writes one original poem to entry.txt in the output directory.
 // No network, no extra files, no input: the poem is the program's own text.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const POEM = `I texted you on Tuesday.
@@ -29,4 +29,12 @@ if (length < 1 || length > 1000 || POEM.trim().length === 0) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), POEM, "utf8");
+const outFile = join(outDir, "entry.txt");
+writeFileSync(outFile, POEM, "utf8");
+
+// Verify the deliverable landed intact: a poem that never reaches its
+// reader is the one failure this program can still catch itself.
+const written = readFileSync(outFile, "utf8");
+if (written !== POEM) {
+  throw new Error("entry.txt differs from the poem after writing");
+}
